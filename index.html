@@ -20,9 +20,6 @@ html,body{width:100%;font-family:'Montserrat',sans-serif;background:var(--cream)
 .star{position:absolute;pointer-events:none;background:radial-gradient(circle,#fff 0%,rgba(255,236,190,.9) 35%,transparent 65%);border-radius:50%;opacity:0;animation:twinkle 3s infinite ease-in-out}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
 .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#fall{position:fixed;inset:0;pointer-events:none;z-index:900}
-.fall{position:absolute;top:-30px;opacity:.8;animation:fall linear forwards}
-@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(360deg)}}
 .shoot{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(30deg);opacity:0;animation:shoot 7s infinite}
 @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(30deg)}3%{opacity:1}12%{opacity:0;transform:translate(260px,150px) rotate(30deg)}100%{opacity:0}}
 
@@ -70,7 +67,7 @@ body.on main{display:flex}
 .chev{margin-top:14px;font-size:22px;animation:floatT 2s infinite}
 
 .sec{width:100%;padding:100px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden}
-.w{background:var(--white)}.b{background:rgba(241,230,214,.8)}.c{background:rgba(251,247,240,.92)}
+.w{background:radial-gradient(ellipse 60% 28% at 12% 10%,rgba(150,205,240,.42),transparent 70%),radial-gradient(ellipse 55% 25% at 90% 32%,rgba(180,222,247,.38),transparent 70%),radial-gradient(ellipse 65% 30% at 20% 66%,rgba(135,195,235,.32),transparent 70%),radial-gradient(ellipse 55% 26% at 85% 92%,rgba(165,212,242,.4),transparent 70%),rgba(255,255,255,.8)}.b{background:rgba(241,230,214,.8)}.c{background:radial-gradient(ellipse 55% 26% at 88% 12%,rgba(160,210,243,.36),transparent 70%),radial-gradient(ellipse 60% 28% at 10% 45%,rgba(180,222,247,.34),transparent 70%),radial-gradient(ellipse 55% 25% at 82% 80%,rgba(140,198,236,.3),transparent 70%),rgba(251,247,240,.92)}
 .tag-line{font-family:'Cinzel',serif;font-size:14px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;font-weight:600}
 .script{font-family:'Pinyon Script',cursive;font-size:64px;line-height:1.1;margin-bottom:18px;font-weight:400}
 .serif{font-family:'Cormorant Garamond',serif;font-size:23px;line-height:1.55;color:var(--muted);font-style:italic;font-weight:500;max-width:620px;padding:0 12px}
@@ -132,7 +129,6 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
 </head>
 <body>
 <audio id="bg" src="assets/song.mp3" loop></audio>
-<div id="fall"></div>
 <div id="lb" onclick="closeLb()"><span class="lbx">&times;</span><img id="lbi" src="" alt=""></div>
 <button id="mb" class="music" onclick="toggleMusic()" aria-label="Controlar música">
   <svg id="ip" style="display:none" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -337,16 +333,13 @@ stars($('envfx'),30);clouds($('envfx'),5);shoot($('envfx'));
 stars($('herofx'),30);shoot($('herofx'));shoot($('herofx'));
 document.querySelectorAll('.cloudfx').forEach(e=>{clouds(e,2);stars(e,8)});
 
-/* Lluvia de estrellas y lunas al abrir y cada cierto tiempo */
-function rain(n){const f=$('fall'),em=['✨','⭐','🌙','☁️','🤍','🤎'];for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fall';e.textContent=em[Math.floor(Math.random()*em.length)];e.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*16}px;--dx:${(Math.random()-.5)*160}px;animation-duration:${5+Math.random()*5}s;animation-delay:${Math.random()*2}s`;f.appendChild(e);setTimeout(()=>e.remove(),12000)}}
 
 let opened=false;
 function openEnv(){
   if(opened)return;opened=true;
   document.querySelector('.wrap').classList.add('open');
   setTimeout(()=>{
-    $('env').classList.add('out');document.body.classList.add('on');rain(40);
-    setInterval(()=>rain(6),9000);
+    $('env').classList.add('out');document.body.classList.add('on');
     bg.play().then(()=>{playing=true;setIcon()}).catch(()=>{playing=false;setIcon()});
   },1000);
 }
