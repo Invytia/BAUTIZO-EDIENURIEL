@@ -100,9 +100,27 @@ body.on main{display:flex}
 .cdn{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--muted);display:flex;justify-content:center;align-items:center;aspect-ratio:1}
 .cdn.act{background:var(--brown);color:#fff;border-radius:50%;font-weight:600;box-shadow:0 4px 12px rgba(139,107,74,.45);animation:pulseBtn 2s infinite}
 
-/* Mapas / itinerario */
-.map{width:100%;max-width:550px;height:300px;margin:26px auto 0;overflow:hidden;border-radius:8px;box-shadow:0 15px 40px rgba(139,107,74,.15);position:relative;z-index:2}
-.map iframe{width:100%;height:100%;border:none}
+/* Fotos de ubicaciones / itinerario */
+.venue{width:100%;max-width:550px;margin:26px auto 0;overflow:hidden;border-radius:8px;border:8px solid rgba(255,255,255,.95);box-shadow:0 15px 40px rgba(139,107,74,.15);position:relative;z-index:2;cursor:pointer;transition:transform .4s}
+.venue:hover{transform:scale(1.02) translateY(-4px)}
+.venue img{width:100%;height:auto;display:block}
+.deadline{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;line-height:1.8;text-transform:uppercase;color:var(--brown);margin:-14px auto 30px;padding:12px 22px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.deadline strong{color:var(--gold);font-weight:600}
+
+/* Lluvia de estrellitas */
+#rain{position:fixed;inset:0;pointer-events:none;z-index:1500;overflow:hidden;opacity:0;transition:opacity 2s}
+body.on #rain{opacity:1}
+.drop{position:absolute;top:-30px;color:#E9C98A;text-shadow:0 0 6px rgba(255,236,190,.95),0 0 12px rgba(201,165,107,.6);animation:fall linear infinite;will-change:transform}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}85%{opacity:.9}100%{transform:translate(var(--dx),110vh) rotate(360deg);opacity:0}}
+
+/* Intro con foto de entrada */
+#intro{position:fixed;inset:0;z-index:1100;background:#E8D8C2;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+#intro.show{opacity:1;visibility:visible}
+#intro.gone{opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 1.4s}
+#intro .ph{position:absolute;inset:0;background:url('assets/entrada.jpg') center/cover no-repeat;transform:scale(1)}
+#intro.show .ph{transform:scale(1.12);transition:transform 4s ease-out}
+#intro::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;transition:opacity 1s ease}
+#intro.white::after{opacity:1}
 .addr-time{font-family:'Cinzel',serif;font-size:22px;color:var(--brown);margin:10px 0 18px;letter-spacing:2px}
 .tl{max-width:420px;width:100%;margin:36px auto 0;position:relative}
 .tl::before{content:'';position:absolute;top:0;left:50%;width:1px;height:100%;background:var(--gold)}
@@ -124,7 +142,7 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
 .ticket{width:100%;max-width:380px;margin:30px auto;background:rgba(255,255,255,.96);padding:48px 25px;border-radius:12px;box-shadow:0 20px 40px rgba(139,107,74,.12);position:relative;z-index:2}
 .gift{margin-top:28px;border:1px solid rgba(139,107,74,.12);padding:32px 26px;border-radius:8px;background:rgba(255,255,255,.92);max-width:420px;width:100%;position:relative;z-index:2;box-shadow:0 10px 25px rgba(139,107,74,.08)}
 
-@media(max-width:480px){.env-title{font-size:62px}.hero h1{font-size:62px}.script{font-size:56px}.sec{padding:80px 15px}.info-d{font-size:27px}.map{height:260px}.envelope{width:280px;height:180px}.envelope::before,.envelope::after{border-left-width:140px;border-right-width:140px;border-top-width:90px;border-bottom-width:90px}.flap{border-left-width:140px;border-right-width:140px;border-top-width:95px}.seal{top:70px}.cd{gap:10px}.cd-b{width:65px;height:75px}.cd-n{font-size:26px}}
+@media(max-width:480px){.env-title{font-size:62px}.hero h1{font-size:62px}.script{font-size:56px}.sec{padding:80px 15px}.info-d{font-size:27px}.map{height:260px}.envelope{width:280px;height:180px}.envelope::before,.envelope::after{border-left-width:140px;border-right-width:140px;border-top-width:90px;border-bottom-width:90px}.flap{border-left-width:140px;border-right-width:140px;border-top-width:95px}.seal{top:70px}.cd{gap:10px}.venue{border-width:6px}.deadline{font-size:12px;letter-spacing:1.5px}.cd-b{width:65px;height:75px}.cd-n{font-size:26px}}
 </style>
 </head>
 <body>
@@ -145,6 +163,13 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
   <div class="wrap"><div class="flap"></div><div class="seal">🌙</div><div class="envelope"></div></div>
   <div class="hint">Tocar para abrir</div>
 </div>
+
+<!-- INTRO: foto de entrada -->
+<div id="intro"><div class="ph"></div></div>
+<link rel="preload" as="image" href="assets/entrada.jpg">
+
+<!-- Lluvia de estrellitas -->
+<div id="rain"></div>
 
 <main>
   <!-- HERO con foto 1 -->
@@ -209,7 +234,7 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <div class="a up d1 info-t">Ceremonia Religiosa</div>
     <div class="a up d2 info-d">Parroquia de Nuestra Señora de la Piedad</div>
     <div class="a up d3 addr-time">3:45 p.m.</div>
-    <div class="a zoom d4 map"><iframe src="https://www.google.com/maps?q=Parroquia+de+Nuestra+Se%C3%B1ora+de+la+Piedad&output=embed" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="a zoom d4 venue" onclick="openLb('assets/ceremonia.jpg')"><img src="assets/ceremonia.jpg" alt="Parroquia de Nuestra Señora de la Piedad" onerror="this.parentNode.style.display='none'"></div>
     <a href="https://maps.app.goo.gl/KpF91GQNJMC2Brqf8?g_st=ic" target="_blank" rel="noopener" class="a up d5 btn">Ver Ubicación</a>
     <div class="a up d5 photo" onclick="openLb('assets/5.jpg')"><img src="assets/5.jpg" alt="Ceremonia" onerror="this.parentNode.style.display='none'"></div>
   </section>
@@ -220,7 +245,7 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <div class="a up d1 info-t">Recepción</div>
     <div class="a up d2 info-d">Jardín de Eventos La Aurora</div>
     <div class="a up d3 addr-time">5:30 p.m.</div>
-    <div class="a zoom d4 map"><iframe src="https://www.google.com/maps?q=Jard%C3%ADn+de+eventos+La+Aurora&output=embed" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="a zoom d4 venue" onclick="openLb('assets/recepcion.jpg')"><img src="assets/recepcion.jpg" alt="Jardín de Eventos La Aurora" onerror="this.parentNode.style.display='none'"></div>
     <a href="https://maps.app.goo.gl/fTN68BYBYaKdSnVR8?g_st=ic" target="_blank" rel="noopener" class="a up d5 btn">Ver Ubicación</a>
     <div class="a up d5 photo" onclick="openLb('assets/6.jpg')"><img src="assets/6.jpg" alt="Recepción" onerror="this.parentNode.style.display='none'"></div>
   </section>
@@ -241,8 +266,6 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <div class="fx cloudfx"></div>
     <div class="a up d1 info-t">Dress Code</div>
     <div class="a up d2 info-d" style="font-family:'Cinzel',serif;font-size:32px;margin:22px 0;letter-spacing:3px;color:var(--brown)">CASUAL ELEGANTE</div>
-    <div class="a up d3 vline"></div>
-    <p class="a up d4 serif" style="color:var(--text);font-size:21px">Te sugerimos vestir en tonos <strong>blanco, beige y café claro</strong> para acompañar la temática de nuestro cielito lindo.</p>
     <div class="a up d5 photo" onclick="openLb('assets/7.jpg')"><img src="assets/7.jpg" alt="Eiden Uriel" onerror="this.parentNode.style.display='none'"></div>
   </section>
 
@@ -294,6 +317,7 @@ select.inp{appearance:none;text-align-last:center;cursor:pointer}
     <div class="a up d1 info-t">RSVP</div>
     <div class="a up d2 info-d" style="font-size:34px">Confirmar Asistencia</div>
     <p class="a up d3 serif" style="margin:14px auto 32px;font-size:20px">Agradecemos confirmar tu asistencia para poder recibirte con mucho cariño.</p>
+    <div class="a up d3 deadline">Favor de confirmar asistencia<br>antes del <strong>20 de enero</strong></div>
     <div class="a up d4 fg"><input type="text" id="rn" class="inp" placeholder="Tu nombre y apellido"></div>
     <div class="a up d4 fg"><select id="rs" class="inp"><option value="" disabled selected>¿Nos acompañarás?</option><option value="yes">Con gusto asistiré</option><option value="no">No me será posible asistir</option></select></div>
     <div class="a up d4 fg"><select id="rg" class="inp" style="display:none"><option value="" disabled selected>¿Cuántas personas asisten?</option></select></div>
@@ -338,11 +362,32 @@ let opened=false;
 function openEnv(){
   if(opened)return;opened=true;
   document.querySelector('.wrap').classList.add('open');
+  // La música arranca con el toque para que el navegador lo permita
+  bg.play().then(()=>{playing=true;setIcon()}).catch(()=>{playing=false;setIcon()});
+  const intro=$('intro');
+  // 1) Se abre el sobre y aparece la foto de entrada con zoom de 4 s
+  setTimeout(()=>{intro.classList.add('show');$('env').classList.add('out')},1000);
+  // 2) Al terminar el zoom se funde en blanco
+  setTimeout(()=>intro.classList.add('white'),5000);
+  // 3) Aparece la invitación y el blanco se desvanece
   setTimeout(()=>{
-    $('env').classList.add('out');document.body.classList.add('on');
-    bg.play().then(()=>{playing=true;setIcon()}).catch(()=>{playing=false;setIcon()});
-  },1000);
+    document.body.classList.add('on');window.scrollTo(0,0);
+    intro.classList.add('gone');
+    setTimeout(()=>intro.remove(),1500);
+  },6100);
 }
+
+/* Lluvia de estrellitas */
+(function(){
+  const r=$('rain'),g=['✦','✧','⋆','★'];
+  const n=window.innerWidth<480?22:34;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');s.className='drop';
+    s.textContent=g[Math.floor(Math.random()*g.length)];
+    s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*12}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*16}s;--dx:${(Math.random()*80-40).toFixed(0)}px`;
+    r.appendChild(s);
+  }
+})();
 
 /* Animaciones de scroll */
 document.addEventListener('DOMContentLoaded',()=>{
